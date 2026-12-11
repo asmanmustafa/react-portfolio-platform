@@ -108,15 +108,15 @@ App
 └── SiteFooter
 ```
 
-`App` owns the shared application state. Presentational children receive only the
-data and callbacks they use.
+`App` calls the `useProjects` custom hook, which owns the shared application
+state. Presentational children receive only the data and callbacks they use.
 
 ### State and props
 
 | State | Owner | Purpose |
 | --- | --- | --- |
-| `projects` | `App` | The full project collection |
-| `searchTerm` | `App` | The current search query |
+| `projects` | `App` via `useProjects` | The full project collection |
+| `searchTerm` | `App` via `useProjects` | The current search query |
 | `title`, `description`, `error` | `ProjectForm` | Controlled inputs and inline validation |
 
 | Component | Props | Why it needs them |
@@ -139,7 +139,7 @@ data and callbacks they use.
 
 ### Why this design
 
-- Shared state lives in one place, so the form and the list cannot disagree.
+- Shared state lives in one hook, so the form and the list cannot disagree.
 - Filtering is a pure utility (`src/utils/filterProjects.js`), which keeps the
   component logic small and makes the search rules easy to test.
 - The form is controlled, so validation and the reset behaviour stay predictable.
@@ -153,6 +153,8 @@ data and callbacks they use.
 ## Task 3: Develop the Code
 
 ### Project structure
+
+The Vite project separates components, hooks, styles, tests, data, and utilities:
 
 ```text
 portfolio-platform/
@@ -174,10 +176,13 @@ portfolio-platform/
 │   │   ├── SearchBar.jsx
 │   │   ├── SiteFooter.jsx
 │   │   └── SiteHeader.jsx
+│   ├── hooks/
+│   │   └── useProjects.js    # Collection, search, and handlers
+│   ├── styles/
+│   │   └── index.css         # Tokens, layout, and responsive rules
 │   ├── data/projects.js      # Starter collection
 │   ├── utils/filterProjects.js
 │   ├── App.jsx
-│   ├── index.css
 │   └── main.jsx
 ├── index.html
 ├── package.json
@@ -186,6 +191,8 @@ portfolio-platform/
 
 ### Implementation highlights
 
+- **Custom state hook** (`useProjects`) that owns the project collection, search
+  term, derived list, and add/remove/clear handlers.
 - **Controlled form** with `useState`, trimming, inline error messaging, and a
   reset after a successful submission.
 - **Derived filtering** with `useMemo` and a pure utility function.
@@ -286,7 +293,8 @@ form live in React state for the current session.
 
 ### Maintenance guidelines
 
-- Keep shared state in `App`; keep form state inside `ProjectForm`.
+- Keep shared state in `useProjects` (called by `App`); keep form state inside
+  `ProjectForm`.
 - Add filtering rules to `src/utils/filterProjects.js` and cover them with a unit
   test.
 - Use the existing CSS custom properties (`--page`, `--surface`, `--ink`, `--line`,
@@ -320,7 +328,7 @@ Live URL: <https://asmanmustafa.github.io/react-portfolio-platform/>
 | Criterion | Evidence |
 | --- | --- |
 | **Component Hierarchy (20)** | Ten focused components with a clear `App → section → list → card` hierarchy; reusable `ProjectCard`, `SearchBar`, and `EmptyState` |
-| **State Management (20)** | Shared state isolated in `App`; controlled form state in `ProjectForm`; derived filtering via `useMemo`; add, clear, and remove handlers |
+| **State Management (20)** | Shared state isolated in `useProjects` (called by `App`); controlled form state in `ProjectForm`; derived filtering via `useMemo`; add, clear, and remove handlers |
 | **Event Handling (20)** | Form submit, live search, clear search, and remove — all wired to visible UI feedback |
 | **Passing Props (20)** | Every prop is read by its child (see the state and props tables); callbacks flow down and data flows back up |
 | **Styling and UX (20)** | Mock-up-aligned layout, responsive breakpoints, hover/focus states, empty states, accessible labels, reduced-motion support, and no horizontal overflow at 390px |
@@ -328,10 +336,12 @@ Live URL: <https://asmanmustafa.github.io/react-portfolio-platform/>
 ## Submission checklist
 
 - [x] React + Vite single-page application
+- [x] `components`, `hooks`, `styles`, and `__tests__` directories
 - [x] Mock-up structure implemented
 - [x] Add, search, clear, and remove interactions
 - [x] Automated tests passing (10/10)
 - [x] Production build passing
+- [x] Responsive design verified at 1440px, 1024px, and 390px
 - [x] README documents Tasks 1–5
 - [x] Deployed to GitHub Pages
 
