@@ -13,7 +13,7 @@ function SearchBar({ searchTerm, onSearchChange }) {
         type="search"
         value={searchTerm}
         onChange={(event) => onSearchChange(event.target.value)}
-        placeholder="Search projects by title or description…"
+        placeholder="Search Projects"
         autoComplete="off"
       />
       {searchTerm ? (

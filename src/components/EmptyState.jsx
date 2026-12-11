@@ -1,41 +1,32 @@
-import { SparkleIcon } from "./Icons.jsx";
+import { SearchIcon } from "./Icons.jsx";
 
 function EmptyState({ query, hasProjects, onClearSearch }) {
-  const hasQuery = query.trim().length > 0;
-  const showSearchMessage = hasQuery && hasProjects;
+  const isSearchEmpty = hasProjects && query.trim().length > 0;
 
   return (
     <div className="empty-state" role="status">
       <div className="empty-icon" aria-hidden="true">
-        <SparkleIcon />
+        <SearchIcon />
       </div>
 
-      <h3>
-        {showSearchMessage
-          ? "No projects match that search"
-          : "The archive is empty"}
-      </h3>
+      <h3>{isSearchEmpty ? "No projects found" : "No projects yet"}</h3>
 
       <p>
-        {showSearchMessage ? (
+        {isSearchEmpty ? (
           <>
             Nothing matched <strong>“{query.trim()}”</strong>. Try a different
             title or keyword.
           </>
         ) : (
-          "Add your first project and it will appear here, ready to share."
+          "Add your first project above and it will appear in the showcase."
         )}
       </p>
 
-      {showSearchMessage ? (
+      {isSearchEmpty ? (
         <button className="button button-ghost" type="button" onClick={onClearSearch}>
           Clear search
         </button>
-      ) : (
-        <a className="button button-primary" href="#add-project">
-          Add a project
-        </a>
-      )}
+      ) : null}
     </div>
   );
 }

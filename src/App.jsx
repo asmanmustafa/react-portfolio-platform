@@ -1,11 +1,9 @@
 import { useMemo, useState } from "react";
 import AddProjectSection from "./components/AddProjectSection.jsx";
-import Hero from "./components/Hero.jsx";
 import ProjectsSection from "./components/ProjectsSection.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import { starterProjects } from "./data/projects.js";
-import { useTheme } from "./hooks/useTheme.js";
 import { filterProjects } from "./utils/filterProjects.js";
 
 function createProjectId() {
@@ -17,7 +15,6 @@ function createProjectId() {
 }
 
 function App() {
-  const { theme, toggleTheme } = useTheme();
   const [projects, setProjects] = useState(starterProjects);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -47,30 +44,26 @@ function App() {
   }
 
   return (
-    <div id="top" className="app-shell">
+    <div className="app-shell">
       <a className="skip-link" href="#main">
         Skip to content
       </a>
 
-      <SiteHeader theme={theme} onToggleTheme={toggleTheme} />
+      <SiteHeader />
 
-      <main id="main">
-        <Hero
-          projectCount={projects.length}
-          visibleCount={visibleProjects.length}
-          featuredProjects={projects.slice(0, 3)}
-        />
+      <main id="main" className="page-main">
+        <div className="container main-stack">
+          <AddProjectSection onAddProject={handleAddProject} />
 
-        <AddProjectSection onAddProject={handleAddProject} />
-
-        <ProjectsSection
-          projects={visibleProjects}
-          totalCount={projects.length}
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          onClearSearch={handleClearSearch}
-          onDeleteProject={handleDeleteProject}
-        />
+          <ProjectsSection
+            projects={visibleProjects}
+            totalCount={projects.length}
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            onClearSearch={handleClearSearch}
+            onDeleteProject={handleDeleteProject}
+          />
+        </div>
       </main>
 
       <SiteFooter />

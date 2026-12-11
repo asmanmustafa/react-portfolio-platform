@@ -2,16 +2,17 @@ import ProjectCard from "./ProjectCard.jsx";
 
 function ProjectList({ projects, onDeleteProject }) {
   return (
-    <div className="project-grid" data-testid="project-grid">
+    <ul className="project-list" data-testid="project-list">
       {projects.map((project, index) => (
-        <ProjectCard
-          key={project.id}
-          project={project}
-          index={index}
-          onDeleteProject={onDeleteProject}
-        />
+        <li className="project-list-item" key={project.id}>
+          <ProjectCard
+            project={project}
+            index={index}
+            onDeleteProject={onDeleteProject}
+          />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 

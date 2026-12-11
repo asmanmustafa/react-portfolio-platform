@@ -12,30 +12,28 @@ function ProjectsSection({
 }) {
   const hasQuery = searchTerm.trim().length > 0;
   const projectLabel = totalCount === 1 ? "project" : "projects";
+  const countText = hasQuery
+    ? `${projects.length} of ${totalCount} ${projectLabel}`
+    : `${totalCount} ${projectLabel}`;
 
   return (
     <section
-      id="projects"
-      className="section projects-section"
-      aria-labelledby="projects-title"
+      className="panel projects-panel"
+      aria-labelledby="projects-heading"
     >
-      <div className="container">
-        <div className="projects-head">
-          <div className="section-copy">
-            <p className="eyebrow">The archive</p>
-            <h2 id="projects-title">Selected projects</h2>
-          </div>
+      <h2 id="projects-heading" className="visually-hidden">
+        Projects
+      </h2>
 
-          <SearchBar
-            searchTerm={searchTerm}
-            onSearchChange={onSearchChange}
-          />
-        </div>
+      <div className="projects-toolbar">
+        <SearchBar
+          searchTerm={searchTerm}
+          onSearchChange={onSearchChange}
+        />
 
         <div className="projects-meta">
           <p data-testid="project-count" aria-live="polite">
-            {projects.length} of {totalCount} {projectLabel}
-            {hasQuery ? ` matching “${searchTerm.trim()}”` : ""}
+            {countText}
           </p>
 
           {hasQuery ? (
@@ -44,20 +42,20 @@ function ProjectsSection({
             </button>
           ) : null}
         </div>
-
-        {projects.length ? (
-          <ProjectList
-            projects={projects}
-            onDeleteProject={onDeleteProject}
-          />
-        ) : (
-          <EmptyState
-            query={searchTerm}
-            hasProjects={totalCount > 0}
-            onClearSearch={onClearSearch}
-          />
-        )}
       </div>
+
+      {projects.length ? (
+        <ProjectList
+          projects={projects}
+          onDeleteProject={onDeleteProject}
+        />
+      ) : (
+        <EmptyState
+          query={searchTerm}
+          hasProjects={totalCount > 0}
+          onClearSearch={onClearSearch}
+        />
+      )}
     </section>
   );
 }

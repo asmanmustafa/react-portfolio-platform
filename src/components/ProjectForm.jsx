@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { PlusIcon } from "./Icons.jsx";
 
-const MAX_TITLE_LENGTH = 70;
-const MAX_DESCRIPTION_LENGTH = 240;
+const MAX_TITLE_LENGTH = 80;
+const MAX_DESCRIPTION_LENGTH = 300;
 
 function ProjectForm({ onAddProject }) {
   const [title, setTitle] = useState("");
@@ -16,7 +15,7 @@ function ProjectForm({ onAddProject }) {
     const cleanDescription = description.trim();
 
     if (!cleanTitle || !cleanDescription) {
-      setError("Add a title and a short description before submitting.");
+      setError("Add a title and a description before creating your project.");
       return;
     }
 
@@ -32,58 +31,41 @@ function ProjectForm({ onAddProject }) {
 
   return (
     <form className="project-form" onSubmit={handleSubmit} noValidate>
-      <div className="field">
-        <div className="field-row">
-          <label className="field-label" htmlFor="project-title">
-            Project title
-          </label>
-          <span className="field-counter" aria-hidden="true">
-            {title.length}/{MAX_TITLE_LENGTH}
-          </span>
-        </div>
+      <div className="form-field">
+        <label htmlFor="title">Title</label>
         <input
-          id="project-title"
+          id="title"
           name="title"
-          className="field-control"
           type="text"
           value={title}
           onChange={(event) => {
             setTitle(event.target.value);
             if (error) setError("");
           }}
-          placeholder="e.g. Atlas weather app"
+          placeholder="e.g. Interactive Calculator"
           maxLength={MAX_TITLE_LENGTH}
           autoComplete="off"
+          aria-invalid={error ? "true" : undefined}
           required
         />
       </div>
 
-      <div className="field">
-        <div className="field-row">
-          <label className="field-label" htmlFor="project-description">
-            Description
-          </label>
-          <span className="field-counter" aria-hidden="true">
-            {description.length}/{MAX_DESCRIPTION_LENGTH}
-          </span>
-        </div>
+      <div className="form-field">
+        <label htmlFor="description">Description</label>
         <textarea
-          id="project-description"
+          id="description"
           name="description"
-          className="field-control"
           value={description}
           onChange={(event) => {
             setDescription(event.target.value);
             if (error) setError("");
           }}
-          placeholder="What did you build, and why does it matter?"
+          placeholder="What did you build, and what problem does it solve?"
           rows={4}
           maxLength={MAX_DESCRIPTION_LENGTH}
+          aria-invalid={error ? "true" : undefined}
           required
         />
-        <span className="field-hint">
-          A clear problem statement is more useful than a feature list.
-        </span>
       </div>
 
       {error ? (
@@ -93,11 +75,10 @@ function ProjectForm({ onAddProject }) {
       ) : null}
 
       <div className="form-actions">
-        <p className="form-note">New projects appear at the top of the archive.</p>
         <button className="button button-primary" type="submit">
-          <PlusIcon />
-          Add project
+          Add
         </button>
+        <p className="form-note">New projects appear at the top of the list.</p>
       </div>
     </form>
   );

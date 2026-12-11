@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "A responsive React portfolio platform for adding, searching, and managing projects.",
+  "description": "A responsive React single-page application for adding, searching, and showcasing portfolio projects.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

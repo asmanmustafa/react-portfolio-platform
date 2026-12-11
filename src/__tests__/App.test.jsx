@@ -1,162 +1,136 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import App from "../App.jsx";
 
-beforeEach(() => {
-  window.localStorage.clear();
-  document.documentElement.removeAttribute("data-theme");
-});
-
-function getProjectGrid() {
-  return screen.getByTestId("project-grid");
-}
-
-describe("Portfolio platform", () => {
-  test("renders the starter projects and the project count", () => {
+describe("Personal Project Showcase App", () => {
+  test("renders the header, starter projects, and project count", () => {
     render(<App />);
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /work worth sharing/i,
+        name: "Personal Project Showcase App",
       })
     ).toBeInTheDocument();
 
     const cards = screen.getAllByTestId("project-card");
     expect(cards).toHaveLength(3);
     expect(
-      within(cards[0]).getByRole("heading", {
-        name: "Interactive Calculator",
-      })
+      within(cards[0]).getByRole("heading", { name: "Project 1" })
     ).toBeInTheDocument();
-    expect(screen.getByTestId("project-count")).toHaveTextContent(
-      "3 of 3 projects"
-    );
+    expect(
+      within(cards[1]).getByRole("heading", { name: "Project 2" })
+    ).toBeInTheDocument();
+    expect(
+      within(cards[2]).getByRole("heading", { name: "Project 3" })
+    ).toBeInTheDocument();
+
+    expect(screen.getByTestId("project-count")).toHaveTextContent("3 projects");
   });
 
-  test("adds a new project and clears the form", async () => {
+  test("adds a project, shows it first, and resets the form", async () => {
     const user = userEvent.setup();
     render(<App />);
 
+    const titleInput = screen.getByLabelText(/^title$/i);
+    const descriptionInput = screen.getByLabelText(/^description$/i);
+
+    await user.type(titleInput, "Atlas Weather");
     await user.type(
-      screen.getByLabelText(/project title/i),
-      "Atlas Weather"
-    );
-    await user.type(
-      screen.getByLabelText(/^description$/i),
+      descriptionInput,
       "A calm, glanceable forecast for people who plan their week outside."
     );
-    await user.click(screen.getByRole("button", { name: /add project/i }));
+    await user.click(screen.getByRole("button", { name: /add/i }));
 
     const cards = screen.getAllByTestId("project-card");
     expect(cards).toHaveLength(4);
     expect(
       within(cards[0]).getByRole("heading", { name: "Atlas Weather" })
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/project title/i)).toHaveValue("");
-    expect(screen.getByLabelText(/^description$/i)).toHaveValue("");
-    expect(screen.getByTestId("project-count")).toHaveTextContent(
-      "4 of 4 projects"
-    );
+
+    expect(titleInput).toHaveValue("");
+    expect(descriptionInput).toHaveValue("");
+    expect(screen.getByTestId("project-count")).toHaveTextContent("4 projects");
   });
 
-  test("shows a validation message when the form is empty", async () => {
+  test("shows a validation message when the form is submitted empty", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /add project/i }));
+    await user.click(screen.getByRole("button", { name: /add/i }));
 
     expect(screen.getByRole("alert")).toHaveTextContent(
-      /add a title and a short description/i
+      /add a title and a description/i
     );
     expect(screen.getAllByTestId("project-card")).toHaveLength(3);
   });
 
-  test("filters the archive by title", async () => {
+  test("filters the list by title as the user types", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.type(screen.getByLabelText(/search projects/i), "calculator");
+    await user.type(
+      screen.getByPlaceholderText(/Search Projects/i),
+      "Project 2"
+    );
 
     expect(screen.getAllByTestId("project-card")).toHaveLength(1);
-    expect(
-      within(getProjectGrid()).getByRole("heading", {
-        name: "Interactive Calculator",
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByText("Project 2")).toBeInTheDocument();
+    expect(screen.queryByText("Project 1")).not.toBeInTheDocument();
+    expect(screen.queryByText("Project 3")).not.toBeInTheDocument();
     expect(screen.getByTestId("project-count")).toHaveTextContent(
-      /1 of 3 projects/i
+      "1 of 3 projects"
     );
   });
 
   test("filters by description and recovers from an empty result", async () => {
     const user = userEvent.setup();
     render(<App />);
-    const searchInput = screen.getByLabelText(/search projects/i);
 
-    await user.type(searchInput, "keyboard");
+    await user.type(screen.getByLabelText(/^title$/i), "Atlas Weather");
+    await user.type(
+      screen.getByLabelText(/^description$/i),
+      "A calm, glanceable forecast for people who plan their week outside."
+    );
+    await user.click(screen.getByRole("button", { name: /add/i }));
+
+    const searchInput = screen.getByPlaceholderText(/Search Projects/i);
+
+    await user.type(searchInput, "glanceable");
     expect(screen.getAllByTestId("project-card")).toHaveLength(1);
-    expect(
-      within(getProjectGrid()).getByRole("heading", {
-        name: "Interactive Calculator",
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByText("Atlas Weather")).toBeInTheDocument();
 
     await user.clear(searchInput);
     await user.type(searchInput, "zzzz");
 
     expect(
-      screen.getByRole("heading", {
-        name: /no projects match that search/i,
-      })
+      screen.getByRole("heading", { name: /no projects found/i })
     ).toBeInTheDocument();
     expect(screen.getByTestId("project-count")).toHaveTextContent(
-      /0 of 3 projects/i
+      "0 of 4 projects"
     );
 
     await user.click(
-      screen.getAllByRole("button", { name: /clear search/i })[0]
-    );
-
-    expect(screen.getAllByTestId("project-card")).toHaveLength(3);
-  });
-
-  test("removes a project from the archive", async () => {
-    const user = userEvent.setup();
-    render(<App />);
-
-    await user.click(
-      screen.getByRole("button", {
-        name: /remove interactive calculator/i,
+      within(screen.getByRole("status")).getByRole("button", {
+        name: /clear search/i,
       })
     );
 
-    expect(
-      screen.queryByRole("heading", { name: "Interactive Calculator" })
-    ).not.toBeInTheDocument();
-    expect(screen.getAllByTestId("project-card")).toHaveLength(2);
+    expect(screen.getAllByTestId("project-card")).toHaveLength(4);
+    expect(searchInput).toHaveValue("");
   });
 
-  test("toggles between light and dark themes", async () => {
+  test("removes a project from the showcase", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    expect(document.documentElement).toHaveAttribute("data-theme", "light");
-
     await user.click(
-      screen.getByRole("button", { name: /switch to dark mode/i })
+      screen.getByRole("button", { name: /remove project 1/i })
     );
 
-    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
-    expect(
-      screen.getByRole("button", { name: /switch to light mode/i })
-    ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("button", { name: /switch to light mode/i })
-    );
-
-    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(screen.queryByText("Project 1")).not.toBeInTheDocument();
+    expect(screen.getAllByTestId("project-card")).toHaveLength(2);
+    expect(screen.getByTestId("project-count")).toHaveTextContent("2 projects");
   });
 });
