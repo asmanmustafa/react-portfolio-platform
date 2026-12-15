@@ -392,7 +392,7 @@ Live URL: <https://asmanmustafa.github.io/react-portfolio-platform/>
 
 | Criterion | Evidence |
 | --- | --- |
-| **Component Hierarchy (20)** | Thirteen focused components with a clear `App -> section -> toolbar -> list -> card -> form` hierarchy; a reusable `Button` primitive; one `ProjectForm` serving both add and edit modes |
+| **Component Hierarchy (20)** | Twelve focused components with a clear `App -> section -> toolbar -> list -> card -> form` hierarchy; a reusable `Button` primitive; one `ProjectForm` serving both add and edit modes |
 | **State Management (20)** | `useReducer` store with named actions (`ADD_PROJECT`, `UPDATE_PROJECT`, `DELETE_PROJECT`, `SET_SEARCH_TERM`, `CLEAR_SEARCH`, `SET_SORT_ORDER`); memoised derived list; local form and edit state; pure reducer covered by unit tests |
 | **Event Handling (20)** | Form submit, live search, sort change, edit/save/cancel, remove, clear search, and `/`/`Escape` keyboard shortcuts - each wired to visible UI feedback and covered by tests |
 | **Passing Props (20)** | Documented props contract; data flows down, callbacks flow up; every prop is consumed; the same reusable form receives different props per mode |
