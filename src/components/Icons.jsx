@@ -28,6 +28,15 @@ export function XIcon(props) {
   );
 }
 
+export function PencilIcon(props) {
+  return (
+    <svg {...iconProps} {...props}>
+      <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z" />
+      <path d="m14 6 3 3" />
+    </svg>
+  );
+}
+
 export function TrashIcon(props) {
   return (
     <svg {...iconProps} {...props}>

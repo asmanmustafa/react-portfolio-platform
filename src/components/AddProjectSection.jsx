@@ -8,7 +8,10 @@ function AddProjectSection({ onAddProject }) {
         <p>Give your work a title and a short description to add it to the showcase.</p>
       </div>
 
-      <ProjectForm onAddProject={onAddProject} />
+      <ProjectForm
+        idPrefix="add-project"
+        onSubmit={onAddProject}
+      />
     </section>
   );
 }

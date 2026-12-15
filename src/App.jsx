@@ -9,8 +9,11 @@ function App() {
     projects,
     visibleProjects,
     searchTerm,
+    sortOrder,
     setSearchTerm,
+    setSortOrder,
     addProject,
+    updateProject,
     deleteProject,
     clearSearch,
   } = useProjects();
@@ -31,9 +34,12 @@ function App() {
             projects={visibleProjects}
             totalCount={projects.length}
             searchTerm={searchTerm}
+            sortOrder={sortOrder}
             onSearchChange={setSearchTerm}
+            onSortChange={setSortOrder}
             onClearSearch={clearSearch}
             onDeleteProject={deleteProject}
+            onEditProject={updateProject}
           />
         </div>
       </main>

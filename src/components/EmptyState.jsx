@@ -1,3 +1,4 @@
+import Button from "./Button.jsx";
 import { SearchIcon } from "./Icons.jsx";
 
 function EmptyState({ query, hasProjects, onClearSearch }) {
@@ -23,9 +24,9 @@ function EmptyState({ query, hasProjects, onClearSearch }) {
       </p>
 
       {isSearchEmpty ? (
-        <button className="button button-ghost" type="button" onClick={onClearSearch}>
+        <Button variant="ghost" onClick={onClearSearch}>
           Clear search
-        </button>
+        </Button>
       ) : null}
     </div>
   );

@@ -1,6 +1,11 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useReducer } from "react";
 import { starterProjects } from "../data/projects.js";
+import {
+  createProjectsState,
+  projectsReducer,
+} from "../state/projectsReducer.js";
 import { filterProjects } from "../utils/filterProjects.js";
+import { sortProjects } from "../utils/sortProjects.js";
 
 function createProjectId() {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -11,40 +16,66 @@ function createProjectId() {
 }
 
 export function useProjects(initialProjects = starterProjects) {
-  const [projects, setProjects] = useState(initialProjects);
-  const [searchTerm, setSearchTerm] = useState("");
-
-  const visibleProjects = useMemo(
-    () => filterProjects(projects, searchTerm),
-    [projects, searchTerm]
+  const [state, dispatch] = useReducer(
+    projectsReducer,
+    initialProjects,
+    createProjectsState
   );
 
-  function addProject(projectDetails) {
-    const newProject = {
-      ...projectDetails,
-      id: createProjectId(),
-    };
+  const visibleProjects = useMemo(
+    () =>
+      sortProjects(
+        filterProjects(state.projects, state.searchTerm),
+        state.sortOrder
+      ),
+    [state.projects, state.searchTerm, state.sortOrder]
+  );
 
-    setProjects((currentProjects) => [newProject, ...currentProjects]);
-    setSearchTerm("");
-  }
+  const setSearchTerm = useCallback((searchTerm) => {
+    dispatch({ type: "SET_SEARCH_TERM", searchTerm });
+  }, []);
 
-  function deleteProject(projectId) {
-    setProjects((currentProjects) =>
-      currentProjects.filter((project) => project.id !== projectId)
-    );
-  }
+  const setSortOrder = useCallback((sortOrder) => {
+    dispatch({ type: "SET_SORT_ORDER", sortOrder });
+  }, []);
 
-  function clearSearch() {
-    setSearchTerm("");
-  }
+  const addProject = useCallback((projectDetails) => {
+    dispatch({
+      type: "ADD_PROJECT",
+      project: {
+        ...projectDetails,
+        id: createProjectId(),
+      },
+    });
+  }, []);
+
+  const updateProject = useCallback((projectId, updates) => {
+    dispatch({
+      type: "UPDATE_PROJECT",
+      project: {
+        id: projectId,
+        ...updates,
+      },
+    });
+  }, []);
+
+  const deleteProject = useCallback((projectId) => {
+    dispatch({ type: "DELETE_PROJECT", projectId });
+  }, []);
+
+  const clearSearch = useCallback(() => {
+    dispatch({ type: "CLEAR_SEARCH" });
+  }, []);
 
   return {
-    projects,
+    projects: state.projects,
     visibleProjects,
-    searchTerm,
+    searchTerm: state.searchTerm,
+    sortOrder: state.sortOrder,
     setSearchTerm,
+    setSortOrder,
     addProject,
+    updateProject,
     deleteProject,
     clearSearch,
   };

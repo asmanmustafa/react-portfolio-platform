@@ -1,12 +1,24 @@
 import { useState } from "react";
+import Button from "./Button.jsx";
 
 const MAX_TITLE_LENGTH = 80;
 const MAX_DESCRIPTION_LENGTH = 300;
 
-function ProjectForm({ onAddProject }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+function ProjectForm({
+  onSubmit,
+  initialValues = { title: "", description: "" },
+  submitLabel = "Add",
+  note = "New projects appear at the top of the list.",
+  onCancel,
+  resetOnSubmit = true,
+  idPrefix = "project",
+}) {
+  const [title, setTitle] = useState(initialValues.title);
+  const [description, setDescription] = useState(initialValues.description);
   const [error, setError] = useState("");
+
+  const titleId = `${idPrefix}-title`;
+  const descriptionId = `${idPrefix}-description`;
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -19,22 +31,25 @@ function ProjectForm({ onAddProject }) {
       return;
     }
 
-    onAddProject({
+    onSubmit({
       title: cleanTitle,
       description: cleanDescription,
     });
 
-    setTitle("");
-    setDescription("");
+    if (resetOnSubmit) {
+      setTitle("");
+      setDescription("");
+    }
+
     setError("");
   }
 
   return (
     <form className="project-form" onSubmit={handleSubmit} noValidate>
       <div className="form-field">
-        <label htmlFor="title">Title</label>
+        <label htmlFor={titleId}>Title</label>
         <input
-          id="title"
+          id={titleId}
           name="title"
           type="text"
           value={title}
@@ -51,9 +66,9 @@ function ProjectForm({ onAddProject }) {
       </div>
 
       <div className="form-field">
-        <label htmlFor="description">Description</label>
+        <label htmlFor={descriptionId}>Description</label>
         <textarea
-          id="description"
+          id={descriptionId}
           name="description"
           value={description}
           onChange={(event) => {
@@ -75,10 +90,15 @@ function ProjectForm({ onAddProject }) {
       ) : null}
 
       <div className="form-actions">
-        <button className="button button-primary" type="submit">
-          Add
-        </button>
-        <p className="form-note">New projects appear at the top of the list.</p>
+        <Button type="submit" variant="primary">
+          {submitLabel}
+        </Button>
+        {onCancel ? (
+          <Button variant="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+        ) : null}
+        {note ? <p className="form-note">{note}</p> : null}
       </div>
     </form>
   );

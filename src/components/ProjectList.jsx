@@ -1,6 +1,6 @@
 import ProjectCard from "./ProjectCard.jsx";
 
-function ProjectList({ projects, onDeleteProject }) {
+function ProjectList({ projects, onDeleteProject, onEditProject }) {
   return (
     <ul className="project-list" data-testid="project-list">
       {projects.map((project, index) => (
@@ -9,6 +9,7 @@ function ProjectList({ projects, onDeleteProject }) {
             project={project}
             index={index}
             onDeleteProject={onDeleteProject}
+            onEditProject={onEditProject}
           />
         </li>
       ))}

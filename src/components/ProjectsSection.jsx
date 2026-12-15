@@ -1,14 +1,18 @@
 import EmptyState from "./EmptyState.jsx";
 import ProjectList from "./ProjectList.jsx";
 import SearchBar from "./SearchBar.jsx";
+import SortControl from "./SortControl.jsx";
 
 function ProjectsSection({
   projects,
   totalCount,
   searchTerm,
+  sortOrder,
   onSearchChange,
+  onSortChange,
   onClearSearch,
   onDeleteProject,
+  onEditProject,
 }) {
   const hasQuery = searchTerm.trim().length > 0;
   const projectLabel = totalCount === 1 ? "project" : "projects";
@@ -26,10 +30,13 @@ function ProjectsSection({
       </h2>
 
       <div className="projects-toolbar">
-        <SearchBar
-          searchTerm={searchTerm}
-          onSearchChange={onSearchChange}
-        />
+        <div className="projects-controls">
+          <SearchBar
+            searchTerm={searchTerm}
+            onSearchChange={onSearchChange}
+          />
+          <SortControl sortOrder={sortOrder} onSortChange={onSortChange} />
+        </div>
 
         <div className="projects-meta">
           <p data-testid="project-count" aria-live="polite">
@@ -48,6 +55,7 @@ function ProjectsSection({
         <ProjectList
           projects={projects}
           onDeleteProject={onDeleteProject}
+          onEditProject={onEditProject}
         />
       ) : (
         <EmptyState

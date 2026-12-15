@@ -133,4 +133,65 @@ describe("Personal Project Showcase App", () => {
     expect(screen.getAllByTestId("project-card")).toHaveLength(2);
     expect(screen.getByTestId("project-count")).toHaveTextContent("2 projects");
   });
+
+  test("sorts projects with the sort control", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const sortControl = screen.getByLabelText(/sort by/i);
+
+    await user.selectOptions(sortControl, "oldest");
+    let cards = screen.getAllByTestId("project-card");
+    expect(
+      within(cards[0]).getByRole("heading", { name: "Project 3" })
+    ).toBeInTheDocument();
+
+    await user.selectOptions(sortControl, "newest");
+    cards = screen.getAllByTestId("project-card");
+    expect(
+      within(cards[0]).getByRole("heading", { name: "Project 1" })
+    ).toBeInTheDocument();
+  });
+
+  test("edits a project inline and saves the changes", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(
+      screen.getByRole("button", { name: /edit project 1/i })
+    );
+
+    const card = screen.getAllByTestId("project-card")[0];
+    const titleInput = within(card).getByLabelText(/^title$/i);
+    const descriptionInput = within(card).getByLabelText(/^description$/i);
+
+    await user.clear(titleInput);
+    await user.type(titleInput, "Portfolio Redesign");
+    await user.clear(descriptionInput);
+    await user.type(descriptionInput, "A refreshed case study layout.");
+    await user.click(within(card).getByRole("button", { name: /save/i }));
+
+    expect(screen.getByText("Portfolio Redesign")).toBeInTheDocument();
+    expect(
+      screen.getByText("A refreshed case study layout.")
+    ).toBeInTheDocument();
+    expect(screen.getAllByTestId("project-card")).toHaveLength(3);
+    expect(screen.getByTestId("project-count")).toHaveTextContent("3 projects");
+  });
+
+  test("focuses search with / and clears it with Escape", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.keyboard("/");
+    const searchInput = screen.getByPlaceholderText(/Search Projects/i);
+    expect(searchInput).toHaveFocus();
+
+    await user.type(searchInput, "Project 2");
+    expect(screen.getAllByTestId("project-card")).toHaveLength(1);
+
+    await user.keyboard("{Escape}");
+    expect(searchInput).toHaveValue("");
+    expect(screen.getAllByTestId("project-card")).toHaveLength(3);
+  });
 });
